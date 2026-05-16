@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedSort — Medical Supply Expiration Risk Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green:       #7c9d89;
+    --green-dark:  #4f7060;
+    --green-deep:  #2e4a39;
+    --green-light: #e8f0eb;
+    --green-mid:   #a8c2b0;
+    --green-pale:  #f4f7f5;
+    --ink:         #1c2620;
+    --ink-mid:     #3d4f46;
+    --ink-light:   #7a8f84;
+    --cream:       #f7f5f1;
+    --white:       #ffffff;
+    --stroke:      rgba(124,157,137,0.18);
+    --stroke-mid:  rgba(124,157,137,0.32);
+    --amber:       #c07a2a;
+    --amber-light: #fdf2e3;
+    --red:         #b84444;
+    --red-light:   #faeaea;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; line-height: 1.6; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(247,245,241,0.93); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--stroke); height: 62px;
+    display: flex; align-items: center; padding: 0 6vw; justify-content: space-between;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-mark { width: 30px; height: 30px; background: var(--green); border-radius: 7px; display: flex; align-items: center; justify-content: center; }
+  .nav-mark svg { width: 16px; height: 16px; }
+  .nav-name { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 600; color: var(--ink); letter-spacing: -0.2px; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a { font-size: 13.5px; font-weight: 500; color: var(--ink-mid); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--green-dark); }
+  .nav-btn { background: var(--green); color: white; border: none; padding: 8px 18px; border-radius: 7px; font-size: 13.5px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: background 0.2s, transform 0.1s; text-decoration: none; display: inline-block; }
+  .nav-btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+  .hero { padding: 116px 6vw 80px; max-width: 1260px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 7px; background: var(--green-light); color: var(--green-dark); font-size: 11.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; padding: 5px 13px; border-radius: 100px; margin-bottom: 22px; }
+  .hero-tag .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+  h1 { font-family: 'Playfair Display', serif; font-size: clamp(38px, 4.6vw, 60px); line-height: 1.09; letter-spacing: -1.5px; color: var(--ink); margin-bottom: 22px; }
+  h1 em { font-style: italic; color: var(--green-dark); }
+  .hero-sub { font-size: 16.5px; line-height: 1.72; color: var(--ink-light); font-weight: 300; max-width: 460px; margin-bottom: 36px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary { background: var(--green); color: white; border: none; padding: 13px 26px; border-radius: 8px; font-size: 15px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn-primary:hover { background: var(--green-dark); transform: translateY(-2px); }
+  .btn-outline { background: transparent; color: var(--ink-mid); border: 1.5px solid var(--stroke-mid); padding: 12px 26px; border-radius: 8px; font-size: 15px; font-weight: 500; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+  .btn-outline:hover { border-color: var(--green); color: var(--green-dark); }
+  .hero-meta { margin-top: 28px; display: flex; align-items: center; gap: 16px; }
+  .hero-meta-divider { width: 1px; height: 28px; background: var(--stroke-mid); }
+  .hero-meta-item { font-size: 12.5px; color: var(--ink-light); }
+  .hero-meta-item strong { color: var(--ink-mid); display: block; font-size: 14px; margin-bottom: 1px; }
+
+  .hero-panel { background: var(--white); border: 1px solid var(--stroke-mid); border-radius: 18px; overflow: hidden; box-shadow: 0 20px 60px rgba(46,74,57,0.10), 0 4px 12px rgba(46,74,57,0.05); }
+  .panel-topbar { background: var(--green-deep); padding: 11px 16px; display: flex; align-items: center; gap: 8px; }
+  .topbar-dots { display: flex; gap: 5px; }
+  .topbar-dots span { width: 11px; height: 11px; border-radius: 50%; }
+  .td-r { background: #ff5f57; } .td-y { background: #febc2e; } .td-g { background: #28c840; }
+  .topbar-title { flex: 1; text-align: center; font-size: 11.5px; color: rgba(255,255,255,0.45); font-family: 'JetBrains Mono', monospace; }
+  .panel-body { padding: 18px; }
+  .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .panel-logo { display: flex; align-items: center; gap: 6px; font-family: 'Playfair Display', serif; font-size: 15px; color: var(--ink); }
+  .panel-logo .lm { width: 20px; height: 20px; background: var(--green); border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+  .panel-logo .lm svg { width: 11px; height: 11px; }
+  .status-pill { display: flex; align-items: center; gap: 6px; background: var(--green-light); color: var(--green-dark); font-size: 10.5px; font-weight: 600; padding: 5px 10px; border-radius: 6px; letter-spacing: 0.05em; }
+  .status-pill .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: blink 1.8s infinite; }
+  .panel-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .kpi { background: var(--green-pale); border-radius: 7px; padding: 9px 11px; }
+  .kpi-label { font-size: 9.5px; color: var(--ink-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+  .kpi-val { font-size: 21px; font-weight: 600; line-height: 1; color: var(--ink); }
+  .kpi-val.danger { color: var(--red); } .kpi-val.ok { color: var(--green-dark); }
+  .tbl-label { font-size: 10px; font-weight: 700; color: var(--ink-light); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; }
+  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .inv-table th { font-size: 9.5px; font-weight: 600; color: var(--ink-light); text-align: left; padding: 0 6px 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .inv-table td { font-size: 12px; padding: 7px 6px; border-top: 1px solid var(--stroke); color: var(--ink-mid); }
+  .inv-table tr:hover td { background: var(--green-pale); }
+  .risk-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .rb-high { background: var(--red-light); color: var(--red); } .rb-low { background: var(--green-light); color: var(--green-dark); }
+  .insight-box { background: var(--green-deep); border-radius: 9px; padding: 12px 14px; }
+  .insight-label { font-size: 9.5px; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; display: flex; align-items: center; gap: 5px; }
+  .insight-text { font-size: 11.5px; line-height: 1.7; color: rgba(255,255,255,0.75); font-family: 'JetBrains Mono', monospace; }
+  .insight-text .hl { color: #f6c45b; font-weight: 500; } .insight-text .ok { color: #72d89e; }
+
+  .stats-strip { background: var(--green-deep); padding: 44px 6vw; }
+  .stats-inner { max-width: 1260px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 46px; color: white; letter-spacing: -2px; line-height: 1; margin-bottom: 6px; }
+  .stat-num span { color: var(--green-mid); }
+  .stat-desc { font-size: 13.5px; color: rgba(255,255,255,0.45); }
+
+  .section { padding: 96px 6vw; }
+  .section-inner { max-width: 1260px; margin: 0 auto; }
+  .eyebrow { font-size: 11.5px; font-weight: 700; color: var(--green-dark); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(30px, 3.8vw, 48px); line-height: 1.1; letter-spacing: -1.2px; color: var(--ink); margin-bottom: 14px; }
+  .section-sub { font-size: 16px; line-height: 1.7; color: var(--ink-light); font-weight: 300; max-width: 500px; margin-bottom: 52px; }
+
+  .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+  .steps { display: flex; flex-direction: column; gap: 28px; }
+  .step { display: flex; gap: 18px; }
+  .step-dot { width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: white; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-title { font-size: 17px; font-weight: 600; margin-bottom: 5px; color: var(--ink); }
+  .step-desc { font-size: 14.5px; line-height: 1.65; color: var(--ink-light); }
+  .flow-visual { background: var(--white); border: 1px solid var(--stroke); border-radius: 18px; padding: 28px; box-shadow: 0 8px 32px rgba(46,74,57,0.07); }
+  .flow-node { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 9px; transition: background 0.2s; }
+  .flow-node:hover { background: var(--green-pale); }
+  .fn-icon { width: 42px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+  .fn-g { background: var(--green-light); } .fn-a { background: var(--amber-light); } .fn-d { background: rgba(46,74,57,0.08); }
+  .fn-title { font-size: 13.5px; font-weight: 600; color: var(--ink); } .fn-sub { font-size: 11.5px; color: var(--ink-light); margin-top: 2px; }
+  .flow-arrow { text-align: center; color: var(--ink-light); font-size: 16px; margin: 3px 0; padding-left: 48px; }
+
+  .feat-bg { background: var(--white); }
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .feat-card { background: var(--green-pale); border: 1px solid var(--stroke); border-radius: 14px; padding: 26px; transition: transform 0.2s, box-shadow 0.2s; }
+  .feat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(46,74,57,0.1); }
+  .feat-icon { width: 46px; height: 46px; border-radius: 11px; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 21px; margin-bottom: 18px; }
+  .feat-title { font-size: 16.5px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+  .feat-desc { font-size: 13.5px; line-height: 1.68; color: var(--ink-light); }
+
+  .algo-bg { background: var(--green-pale); }
+  .algo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .algo-card { background: var(--white); border: 1px solid var(--stroke); border-radius: 14px; padding: 28px; }
+  .algo-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .algo-badge { font-size: 9px; font-weight: 700; background: var(--green-light); color: var(--green-dark); padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .algo-winner { background: var(--green-deep); }
+  .algo-winner .algo-title { color: white; }
+  .algo-winner .algo-badge { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.65); }
+  .mrow { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--stroke); font-size: 13px; }
+  .mrow:last-child { border-bottom: none; }
+  .mn { color: var(--ink-light); } .mv { font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .mv-g { color: var(--green-dark); }
+  .algo-winner .mn { color: rgba(255,255,255,0.5); } .algo-winner .mv { color: white; }
+  .pbar { margin-top: 6px; height: 4px; border-radius: 2px; background: rgba(124,157,137,0.2); overflow: hidden; margin-bottom: 6px; }
+  .pfill { height: 100%; border-radius: 2px; background: var(--green); }
+  .algo-winner .pbar { background: rgba(255,255,255,0.15); }
+  .algo-winner .pfill { background: var(--green-mid); }
+  .algo-note { margin-top: 14px; font-size: 11px; color: rgba(255,255,255,0.35); }
+  .algo-aside { margin-top: 16px; padding: 14px; background: var(--green-light); border-radius: 8px; }
+  .algo-aside-title { font-size: 11.5px; font-weight: 600; color: var(--green-dark); margin-bottom: 6px; }
+  .algo-aside-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-mid); }
+
+  .demo-bg { background: var(--green-deep); }
+  .demo-bg .section-title { color: white; }
+  .demo-bg .eyebrow { color: var(--green-mid); }
+  .demo-bg .section-sub { color: rgba(255,255,255,0.45); }
+  .video-frame { max-width: 880px; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 28px 64px rgba(0,0,0,0.4); }
+  .video-inner { aspect-ratio: 16/9; background: #0f1f17; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; cursor: pointer; }
+  .video-inner::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, transparent, transparent 48px, rgba(124,157,137,0.04) 48px, rgba(124,157,137,0.04) 49px); }
+  .play-btn { width: 76px; height: 76px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; transition: transform 0.2s, background 0.2s; position: relative; z-index: 1; margin-bottom: 18px; box-shadow: 0 8px 28px rgba(124,157,137,0.4); }
+  .play-btn:hover { transform: scale(1.1); background: var(--green-dark); }
+  .play-btn svg { width: 26px; height: 26px; fill: white; margin-left: 4px; }
+  .video-caption { font-size: 17px; font-weight: 600; color: white; z-index: 1; margin-bottom: 6px; }
+  .video-sub { font-size: 13px; color: rgba(255,255,255,0.38); z-index: 1; }
+  .demo-link { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; }
+  .demo-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 880px; margin: 40px auto 0; }
+  .demo-chip { text-align: center; padding: 18px; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; }
+  .demo-chip-num { font-size: 18px; font-weight: 700; color: white; margin-bottom: 4px; }
+  .demo-chip-desc { font-size: 12px; color: rgba(255,255,255,0.38); }
+
+  .eval-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .eval-card { background: var(--white); border: 1px solid var(--stroke); border-radius: 12px; padding: 20px; text-align: center; transition: transform 0.2s; }
+  .eval-card:hover { transform: translateY(-3px); }
+  .eval-score { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--green-dark); letter-spacing: -1px; line-height: 1; margin-bottom: 4px; }
+  .eval-label { font-size: 12px; font-weight: 600; color: var(--ink-light); margin-bottom: 8px; }
+  .eval-pill { font-size: 11px; font-weight: 700; background: var(--green-light); color: var(--green-dark); padding: 2px 8px; border-radius: 4px; display: inline-block; letter-spacing: 0.04em; }
+  .eval-overall { background: var(--green-deep); border-radius: 16px; padding: 32px 36px; display: flex; align-items: center; justify-content: space-between; margin-top: 20px; flex-wrap: wrap; gap: 20px; }
+  .eval-big { font-family: 'Playfair Display', serif; font-size: 56px; color: white; letter-spacing: -2px; line-height: 1; }
+  .eval-big span { font-size: 24px; color: var(--green-mid); }
+  .eval-overall-label { font-size: 18px; font-weight: 600; color: white; margin-bottom: 4px; }
+  .eval-overall-sub { font-size: 14px; color: rgba(255,255,255,0.45); max-width: 380px; }
+  .eval-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .evbadge { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 6px; }
+
+  .tech-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tech-card { border: 1px solid var(--stroke); border-radius: 12px; padding: 20px; text-align: center; background: var(--green-pale); transition: border-color 0.2s, transform 0.2s; }
+  .tech-card:hover { border-color: var(--green); transform: translateY(-2px); }
+  .tech-icon { font-size: 26px; margin-bottom: 10px; }
+  .tech-name { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .tech-role { font-size: 12px; color: var(--ink-light); }
+
+  .cta-section { background: var(--green); padding: 90px 6vw; text-align: center; }
+  .cta-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(32px, 4.5vw, 52px); color: white; letter-spacing: -1.5px; margin-bottom: 16px; }
+  .cta-section p { font-size: 17px; color: rgba(255,255,255,0.72); font-weight: 300; margin-bottom: 36px; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .btn-white { background: white; color: var(--green-dark); border: none; padding: 14px 32px; border-radius: 8px; font-size: 15px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.2s; display: inline-block; text-decoration: none; }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+
+  footer { background: var(--ink); padding: 44px 6vw; }
+  .footer-inner { max-width: 1260px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+  .footer-brand { display: flex; align-items: center; gap: 8px; font-family: 'Playfair Display', serif; font-size: 18px; color: white; text-decoration: none; }
+  .footer-mark { width: 26px; height: 26px; background: var(--green); border-radius: 5px; }
+  .footer-tagline { font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 3px; }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a { font-size: 12.5px; color: rgba(255,255,255,0.35); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: white; }
+  .footer-copy { font-size: 11.5px; color: rgba(255,255,255,0.2); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+  .fu { animation: fadeUp 0.6s ease forwards; opacity: 0; }
+  .fu-1 { animation-delay: 0.1s; } .fu-2 { animation-delay: 0.22s; } .fu-3 { animation-delay: 0.34s; } .fu-4 { animation-delay: 0.46s; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 48px; }
+    .how-grid { grid-template-columns: 1fr; }
+    .feat-grid { grid-template-columns: 1fr 1fr; }
+    .algo-grid { grid-template-columns: 1fr; }
+    .eval-grid { grid-template-columns: 1fr 1fr; }
+    .tech-grid { grid-template-columns: 1fr 1fr; }
+    .stats-inner { grid-template-columns: 1fr 1fr; gap: 28px; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .feat-grid { grid-template-columns: 1fr; }
+    .demo-chips { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+    <a href="#" class="nav-brand">
+        <div class="nav-mark">
+            <img src="LOGO.jpg" alt="MedSort Logo" style="width:100%; height:100%; object-fit:contain;">
+        </div>
+        <span class="nav-name">MedSort</span>
+    </a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#tech">Tech Stack</a></li>
+  </ul>
+  <a href="#demo" class="nav-btn">Watch Demo</a>
+</nav>
+
+<!-- HERO -->
+<section style="padding:0">
+  <div class="hero">
+    <div>
+      <div class="hero-tag fu fu-1"><span class="pulse"></span>CvSU Naic Infirmary</div>
+      <h1 class="fu fu-2">Efficient inventory.<br><em>Zero expired</em><br>supplies.</h1>
+      <p class="hero-sub fu fu-3">MedSort uses K-Means clustering and Random Forest classification to automatically group and predict medical supplies by expiration risk — replacing error-prone manual logs with real-time, data-driven inventory management.</p>
+      <div class="hero-actions fu fu-4">
+        <a href="#demo" class="btn-primary">Watch the Demo</a>
+        <a href="#how" class="btn-outline">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 5l3.5 2.5L6 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          How It Works
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-num" data-target="99">0<span>%</span></div><div class="stat-desc">Classification accuracy (RF optimized)</div></div>
+    <div class="stat"><div class="stat-num" data-dec="0.90">0<span> SS</span></div><div class="stat-desc">Optimized silhouette score (RSM)</div></div>
+    <div class="stat"><div class="stat-num" data-target="100">0<span>%</span></div><div class="stat-desc">System test passing rate (20/20)</div></div>
+    <div class="stat"><div class="stat-num" data-dec="4.76">0<span> / 5</span></div><div class="stat-desc">ISO 25010 overall evaluation score</div></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="section">
+  <div class="section-inner">
+    <div class="eyebrow">How It Works</div>
+    <div class="section-title">From raw inventory data<br>to risk-labeled insights</div>
+    <p class="section-sub">MedSort uses a two-stage ML pipeline — unsupervised clustering to discover natural groupings in unlabeled data, then supervised classification to predict risk for any new supply entry.</p>
+    <div class="how-grid">
+      <div class="steps">
+        <div class="step">
+          <div class="step-dot">1</div>
+          <div><div class="step-title">Data Collection & Preprocessing</div><div class="step-desc">Handwritten inventory worksheets from CvSU Naic Infirmary are digitized. Key features — expiry dates and monthly stock levels — are cleaned: missing values imputed, duplicates removed, invalid entries corrected.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-dot">2</div>
+          <div><div class="step-title">K-Means Clustering</div><div class="step-desc">Since the dataset is unlabeled, K-Means groups medical supplies into two natural clusters based on days before expiry and consumption rate. Optimal k=2 confirmed by Silhouette Score; RSM hyperparameter tuning pushes SS to 0.90.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-dot">3</div>
+          <div><div class="step-title">Random Forest Classification</div><div class="step-desc">Cluster-assigned risk labels train a Random Forest model. GA-PSO hybrid hyperparameter optimization (convergence at Generation 4) pushes accuracy to 99.25% and precision to 100%.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-dot">4</div>
+          <div><div class="step-title">Dashboard, Alerts & Reports</div><div class="step-desc">Risk levels display on a live dashboard. Automated daily email alerts flag expired, expiring, low-stock, and out-of-stock items. Usage logs and generated reports fully replace paper-based audit trails.</div></div>
+        </div>
+      </div>
+      <div class="flow-visual">
+        <div class="flow-node"><div class="fn-icon fn-g">📋</div><div><div class="fn-title">Paper-based inventory sheets</div><div class="fn-sub">CvSU Naic Infirmary · handwritten records</div></div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node"><div class="fn-icon fn-a">🧹</div><div><div class="fn-title">Data preprocessing</div><div class="fn-sub">Imputation · deduplication · validation</div></div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node"><div class="fn-icon fn-g">🔵</div><div><div class="fn-title">K-Means clustering</div><div class="fn-sub">Optimal k=2 · SS 0.90 · RSM tuned</div></div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node"><div class="fn-icon fn-g">🌲</div><div><div class="fn-title">Random Forest classification</div><div class="fn-sub">99.25% accuracy · GA-PSO optimized</div></div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node"><div class="fn-icon fn-d">📊</div><div><div class="fn-title">Risk labels · alerts · reports</div><div class="fn-sub">High Risk / Low Risk · email notifications</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="section feat-bg">
+  <div class="section-inner">
+    <div class="eyebrow">Core Features</div>
+    <div class="section-title">Features built for<br>the infirmary's real needs</div>
+    <p class="section-sub">Every feature was designed to cater the needs of the CvSU Naic Infirmary — solving actual daily pain points in manual inventory management.</p>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon">⚠️</div>
+        <div class="feat-title">Expiration Risk Grouping</div>
+        <div class="feat-desc">ML-powered classification automatically tags each supply as High Risk or Low Risk based on days before expiry and consumption rate. No manual review. No guesswork.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📬</div>
+        <div class="feat-title">Automated Email Notifications</div>
+        <div class="feat-desc">Daily alert reports categorize supplies into expired, expiring soon, low stock, and out of stock — sent automatically to the infirmary head for proactive action.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">Visual Dashboard</div>
+        <div class="feat-desc">A centralized interface surfaces key inventory statistics, expiration risk summaries, and recent activity in real time — supporting data-driven decisions at a glance.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📄</div>
+        <div class="feat-title">Automated Documentation</div>
+        <div class="feat-desc">Generates structured inventory reports in spreadsheet format. Reduces manual paperwork, supports accurate auditing, and eliminates the need for hand-written logs.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔍</div>
+        <div class="feat-title">Item Movement Tracking</div>
+        <div class="feat-desc">Every dispensing transaction is recorded — supply name, quantity dispensed, patient — maintaining a full audit trail for accountability and accurate stock monitoring.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔒</div>
+        <div class="feat-title">Secure Access Control</div>
+        <div class="feat-desc">Firebase Authentication with Google Sign-In ensures only authorized infirmary personnel can access the system. All 4 authentication test cases passed with no issues.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ML RESULTS -->
+<section id="results" class="section algo-bg">
+  <div class="section-inner">
+    <div class="eyebrow">Algorithm Performance</div>
+    <div class="section-title">Rigorous benchmarking.<br>Outstanding results.</div>
+    <p class="section-sub">Five clustering and five classification algorithms were evaluated head-to-head. K-Means and Random Forest emerged as the best pair — further optimized using RSM and GA-PSO respectively.</p>
+    <div class="algo-grid">
+      <div class="algo-card">
+        <div class="algo-title">Clustering Comparison <span class="algo-badge">k=2 optimal</span></div>
+        <div class="mrow"><span class="mn">Algorithm</span><span class="mn">Silhouette ↑ &nbsp; DB ↓</span></div>
+        <div class="mrow"><span class="mn" style="font-weight:600;color:var(--green-dark)">K-Means ✓ selected</span><span class="mv mv-g">0.76 &nbsp; 0.35</span></div>
+        <div class="mrow"><span class="mn">Agglomerative</span><span class="mv">0.75 &nbsp; 0.79</span></div>
+        <div class="mrow"><span class="mn">GMM</span><span class="mv">0.28 &nbsp; 1.83</span></div>
+        <div class="mrow"><span class="mn">Spectral</span><span class="mv">0.19 &nbsp; 1.87</span></div>
+        <div class="mrow"><span class="mn">DBSCAN</span><span class="mv">−0.02 &nbsp; 1.33</span></div>
+        <div class="algo-aside">
+          <div class="algo-aside-title">After RSM optimization</div>
+          <div class="algo-aside-row">
+            <span>Silhouette: 0.76 → <strong style="color:var(--green-dark)">0.90</strong> (+18.4%)</span>
+            <span>DB: 0.35 → <strong style="color:var(--green-dark)">0.11</strong> (−68.8%)</span>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:11.5px;color:var(--ink-light)">Bootstrap Stability (Jaccard Index): <strong style="color:var(--green-dark)">0.906</strong> — highly stable clusters confirmed</div>
+      </div>
+      <div class="algo-card algo-winner">
+        <div class="algo-title">Random Forest Classification <span class="algo-badge">GA-PSO optimized</span></div>
+        <div class="mrow"><span class="mn">Metric</span><span class="mn" style="color:rgba(255,255,255,0.4)">Unoptimized → Optimized</span></div>
+        <div class="mrow"><span class="mn">Accuracy</span><span class="mv">0.9561 → 0.9925</span></div>
+        <div class="pbar"><div class="pfill" style="width:99.25%"></div></div>
+        <div class="mrow"><span class="mn">Precision</span><span class="mv">0.9384 → 1.0000</span></div>
+        <div class="pbar"><div class="pfill" style="width:100%"></div></div>
+        <div class="mrow"><span class="mn">Recall</span><span class="mv">1.0000 → 0.9888</span></div>
+        <div class="pbar"><div class="pfill" style="width:98.88%"></div></div>
+        <div class="mrow"><span class="mn">F1-Score</span><span class="mv">0.9678 → 0.9942</span></div>
+        <div class="pbar"><div class="pfill" style="width:99.42%"></div></div>
+        <div class="mrow"><span class="mn">ROC-AUC</span><span class="mv">0.9923 → 0.9987</span></div>
+        <div class="pbar"><div class="pfill" style="width:99.87%"></div></div>
+        <div class="algo-note">5-fold CV · Bootstrap Augmentation · GA-PSO converged at Generation 4 · Fitness score: 1.0000</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO VIDEO -->
+<section id="demo" class="section demo-bg">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:44px">
+      <div class="eyebrow">System Demo</div>
+      <div class="section-title" style="text-align:center;margin:0 auto 12px;color:white">See MedSort in action</div>
+      <p class="section-sub" style="text-align:center;margin:0 auto">Full walkthrough of the inventory dashboard, expiration risk grouping, email notification system, and machine learning integration built for CvSU Naic Infirmary.</p>
+    </div>
+    <div class="video-frame">
+      <div class="video-frame">
+        <video controls class="demo-video" style="width:100%; height:100%;">
+          <source src="./demo-video.mp4.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </div>
+    </div>
+    <div class="demo-chips">
+      <div class="demo-chip"><div class="demo-chip-num">Inventory Dashboard</div><div class="demo-chip-desc">Live risk grouping & item management</div></div>
+      <div class="demo-chip"><div class="demo-chip-num">ML Engine</div><div class="demo-chip-desc">K-Means clustering + RF prediction live</div></div>
+      <div class="demo-chip"><div class="demo-chip-num">Alerts & Reports</div><div class="demo-chip-desc">Email notifications & spreadsheet export</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EVALUATION -->
+<section class="section" style="background:var(--cream)">
+  <div class="section-inner">
+    <div class="eyebrow">System Evaluation</div>
+    <div class="section-title">Assessed against<br>ISO 25010 standards</div>
+    <p class="section-sub">Evaluated by 10 evaluators — 8 IT faculty and technical experts plus 2 target users from the CvSU Naic Infirmary — across all eight ISO 25010 quality characteristics.</p>
+    <div class="eval-grid">
+      <div class="eval-card"><div class="eval-score">4.63</div><div class="eval-label">Functional Suitability</div><div class="eval-pill">Excellent</div></div>
+      <div class="eval-card"><div class="eval-score">4.80</div><div class="eval-label">Performance Efficiency</div><div class="eval-pill">Excellent</div></div>
+      <div class="eval-card"><div class="eval-score">4.85</div><div class="eval-label">Compatibility</div><div class="eval-pill">Excellent</div></div>
+      <div class="eval-card"><div class="eval-score">4.67</div><div class="eval-label">Usability</div><div class="eval-pill">Excellent</div></div>
+      <div class="eval-card"><div class="eval-score">4.80</div><div class="eval-label">Reliability</div><div class="eval-pill">Excellent</div></div>
+      <div class="eval-card"><div class="eval-score">4.67</div><div class="eval-label">Security</div><div class="eval-pill">Excellent</div></div>
+      <div class="eval-card"><div class="eval-score">4.70</div><div class="eval-label">Maintainability</div><div class="eval-pill">Excellent</div></div>
+      <div class="eval-card"><div class="eval-score">4.70</div><div class="eval-label">Portability</div><div class="eval-pill">Excellent</div></div>
+    </div>
+    <div class="eval-overall">
+      <div><div class="eval-big">4.76<span> / 5.0</span></div></div>
+      <div style="flex:1;min-width:240px">
+        <div class="eval-overall-label">Overall: Excellent</div>
+        <div class="eval-overall-sub">All 8 ISO 25010 quality dimensions rated Excellent. System testing: 20/20 test cases passed — 100% passing rate.</div>
+      </div>
+      <div class="eval-badges">
+        <span class="evbadge">20/20 Tests Passed</span>
+        <span class="evbadge">100% Passing Rate</span>
+        <span class="evbadge">ISO 25010 Certified</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cta-section">
+  <h2>Bringing modern inventory<br>management to campus health.</h2>
+  <p>MedSort was developed for the CvSU Naic Infirmary — proving that even resource-limited healthcare settings can benefit from data-driven, ML-powered inventory systems.</p>
+  <a href="#demo" class="btn-white">Watch System Demo</a>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <a href="#" class="footer-brand"><div class="footer-mark"></div> MedSort</a>
+      <div class="footer-tagline">Costacio · Espinosa · Notarte &nbsp;·&nbsp; CvSU Naic · BS Computer Science · 2026</div>
+    </div>
+    <div class="footer-links">
+      <a href="#how">How It Works</a>
+      <a href="#features">Features</a>
+      <a href="#results">Results</a>
+      <a href="#demo">Demo</a>
+    </div>
+    <div class="footer-copy">© 2026 MedSort. Undergraduate Thesis — Cavite State University Naic.</div>
+  </div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+        e.target.style.transition = 'opacity 0.55s ease, transform 0.55s ease';
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.feat-card,.step,.eval-card,.tech-card,.algo-card,.demo-chip,.flow-node').forEach(el => {
+    el.style.opacity = '0'; el.style.transform = 'translateY(18px)'; obs.observe(el);
+  });
+
+  const cobs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const t = parseInt(el.dataset.target);
+      const d = parseFloat(el.dataset.dec);
+      const suf = el.querySelector('span')?.textContent || '';
+      if (!isNaN(t)) {
+        let s = null;
+        const r = ts => { if (!s) s = ts; const p = Math.min((ts-s)/1400,1); el.innerHTML = Math.floor(p*t)+'<span>'+suf+'</span>'; if(p<1) requestAnimationFrame(r); };
+        requestAnimationFrame(r);
+      } else if (!isNaN(d)) {
+        let s = null;
+        const r = ts => { if (!s) s = ts; const p = Math.min((ts-s)/1400,1); el.innerHTML = (p*d).toFixed(2)+'<span>'+suf+'</span>'; if(p<1) requestAnimationFrame(r); };
+        requestAnimationFrame(r);
+      }
+      cobs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stat-num[data-target],.stat-num[data-dec]').forEach(el => cobs.observe(el));
+</script>
+</body>
+</html>
